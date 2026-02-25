@@ -1,6 +1,7 @@
 package convert
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"os"
@@ -125,7 +126,7 @@ func TuneMaxDimForTarget(req Request, targetBytes int64) (Request, int64, error)
 		mid := (low + high) / 2
 		candidate := req
 		candidate.MaxDim = mid
-		size, err := EstimateAnimatedSize(candidate, 2)
+		size, err := EstimateAnimatedSize(context.Background(), candidate, 2)
 		if err != nil {
 			return req, 0, err
 		}

@@ -67,7 +67,7 @@ func parseProgress(r io.Reader, label string, totalSec float64) {
 				lastOut = parsed
 			}
 		} else if strings.HasPrefix(line, "progress=end") {
-			printProgress(label, lastOut, totalSec, true)
+			printProgress(label, lastOut, totalSec, true, start)
 			fmt.Fprintln(os.Stderr)
 			return
 		}
