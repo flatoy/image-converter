@@ -55,7 +55,7 @@ func RunNonInteractive(ctx context.Context, cfg Config) error {
 			return err
 		}
 
-		result, err := convert.Convert(ctx, convert.Request{
+		req := convert.Request{
 			InputPath:        inputPath,
 			OutputDir:        cfg.OutputDir,
 			Format:           format,
@@ -63,11 +63,26 @@ func RunNonInteractive(ctx context.Context, cfg Config) error {
 			Mode:             mode,
 			InputKind:        media.Kind,
 			InputDurationSec: media.DurationSec,
+			InputWidth:       media.Width,
+			InputHeight:      media.Height,
 			FPS:              cfg.FPS,
 			Duration:         cfg.Duration,
 			MaxDim:           cfg.MaxDim,
 			ShowProgress:     true,
-		})
+		}
+
+		if cfg.TargetSize > 0 {
+			adjusted, estimate, err := applyTargetSize(req, cfg.TargetSize)
+			if err != nil {
+				return err
+			}
+			req = adjusted
+			if estimate > 0 {
+				fmt.Fprintf(os.Stdout, "estimated size for %s: %s (target %s)\n", inputPath, formatBytes(estimate), formatBytes(cfg.TargetSize))
+			}
+		}
+
+		result, err := convert.Convert(ctx, req)
 		if err != nil {
 			return err
 		}

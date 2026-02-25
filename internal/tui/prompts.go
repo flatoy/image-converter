@@ -29,6 +29,16 @@ func PromptInt(label string, defaultValue int) (int, error) {
 	}
 }
 
+func PromptString(label string) (string, error) {
+	reader := bufio.NewReader(os.Stdin)
+	fmt.Printf("%s: ", label)
+	input, err := reader.ReadString('\n')
+	if err != nil {
+		return "", err
+	}
+	return strings.TrimSpace(input), nil
+}
+
 func Confirm(label string) (bool, error) {
 	reader := bufio.NewReader(os.Stdin)
 	for {

@@ -27,6 +27,8 @@ type Request struct {
 	Mode             Mode
 	InputKind        ffmpeg.MediaKind
 	InputDurationSec float64
+	InputWidth       int
+	InputHeight      int
 	FPS              int
 	Duration         int
 	MaxDim           int
@@ -131,9 +133,6 @@ func buildArgs(req Request, outputPath string) ([]string, error) {
 	if req.Duration == 0 {
 		req.Duration = DefaultDuration
 	}
-	if req.MaxDim == 0 {
-		req.MaxDim = DefaultMaxDim
-	}
 	if req.StillTime == 0 {
 		req.StillTime = DefaultStillSec
 	}
@@ -151,6 +150,9 @@ func buildArgs(req Request, outputPath string) ([]string, error) {
 		if !req.Format.Animated {
 			return nil, ErrUnsupportedAnimatedFormat
 		}
+		if req.MaxDim == 0 {
+			req.MaxDim = DefaultMaxDim
+		}
 		args = append(args, "-t", strconv.Itoa(req.Duration))
 		switch req.Format.ID {
 		case "gif":
@@ -166,6 +168,10 @@ func buildArgs(req Request, outputPath string) ([]string, error) {
 			return nil, fmt.Errorf("unsupported animated format: %s", req.Format.ID)
 		}
 	case ModeStill:
+		if req.MaxDim > 0 {
+			filter := fmt.Sprintf("scale='min(%d,iw)':min(%d,ih):force_original_aspect_ratio=decrease", req.MaxDim, req.MaxDim)
+			args = append(args, "-vf", filter)
+		}
 		switch req.Format.ID {
 		case "jpeg":
 			args = append(args, "-q:v", strconv.Itoa(jpegQScale(quality)))

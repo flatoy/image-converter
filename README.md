@@ -27,6 +27,7 @@ Non-interactive examples:
 image-converter --input photo.jpg --format webp
 image-converter --input ./clips --format apng --recursive
 image-converter --input video.mov --format apng --fps 24 --duration 6 --max-dim 1280
+image-converter --input photo.jpg --format avif --target-size 1.5MB
 ```
 
 Flags:
@@ -40,4 +41,5 @@ Flags:
 - `--fps` frames per second for animated outputs
 - `--duration` duration in seconds for animated outputs
 - `--max-dim` max pixel dimension for animated outputs
+- `--target-size` target output size (e.g. `1.5MB`)
 - `--interactive` run interactive mode explicitly
