@@ -256,6 +256,7 @@ func previewEstimate(ctx context.Context, req convert.Request, targetSize int64)
 		}
 		return adjusted, estimate, nil
 	}
+	fmt.Fprintln(os.Stderr, "Estimating size...")
 	estimate, err := estimateSize(ctx, req)
 	return req, estimate, err
 }

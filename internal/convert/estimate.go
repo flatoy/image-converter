@@ -10,6 +10,8 @@ import (
 	"image-converter/internal/ffmpeg"
 )
 
+type ProgressFunc func(step int, total int, label string)
+
 func EstimateStillSize(req Request) (int64, error) {
 	if req.Mode != ModeStill {
 		return 0, errors.New("estimate still requires still mode")
@@ -53,7 +55,7 @@ func IsLossyFormat(formatID string) bool {
 	}
 }
 
-func TuneQualityForTarget(req Request, targetBytes int64) (Request, int64, error) {
+func TuneQualityForTarget(req Request, targetBytes int64, progress ProgressFunc) (Request, int64, error) {
 	if req.Mode != ModeStill {
 		return req, 0, errors.New("target size tuning requires still mode")
 	}
@@ -69,7 +71,11 @@ func TuneQualityForTarget(req Request, targetBytes int64) (Request, int64, error
 	bestQ := minQ
 	var bestSize int64 = -1
 
-	for i := 0; i < 7; i++ {
+	totalSteps := 7
+	for i := 0; i < totalSteps; i++ {
+		if progress != nil {
+			progress(i+1, totalSteps, "quality")
+		}
 		mid := (minQ + maxQ) / 2
 		candidate := req
 		candidate.Quality = mid
@@ -88,6 +94,9 @@ func TuneQualityForTarget(req Request, targetBytes int64) (Request, int64, error
 	}
 
 	if bestSize == -1 {
+		if progress != nil {
+			progress(totalSteps, totalSteps, "quality")
+		}
 		candidate := req
 		candidate.Quality = minQ
 		size, err := EstimateStillSize(candidate)
@@ -103,7 +112,7 @@ func TuneQualityForTarget(req Request, targetBytes int64) (Request, int64, error
 	return final, bestSize, nil
 }
 
-func TuneMaxDimForTarget(req Request, targetBytes int64) (Request, int64, error) {
+func TuneMaxDimForTarget(req Request, targetBytes int64, progress ProgressFunc) (Request, int64, error) {
 	if req.Mode != ModeAnimated {
 		return req, 0, errors.New("target size tuning requires animated mode")
 	}
@@ -122,7 +131,11 @@ func TuneMaxDimForTarget(req Request, targetBytes int64) (Request, int64, error)
 	low := minDim
 	high := maxDim
 
-	for i := 0; i < 6; i++ {
+	totalSteps := 6
+	for i := 0; i < totalSteps; i++ {
+		if progress != nil {
+			progress(i+1, totalSteps, "max-dim")
+		}
 		mid := (low + high) / 2
 		candidate := req
 		candidate.MaxDim = mid
@@ -145,7 +158,7 @@ func TuneMaxDimForTarget(req Request, targetBytes int64) (Request, int64, error)
 	return final, bestSize, nil
 }
 
-func TuneMaxDimForTargetStill(req Request, targetBytes int64) (Request, int64, error) {
+func TuneMaxDimForTargetStill(req Request, targetBytes int64, progress ProgressFunc) (Request, int64, error) {
 	if req.Mode != ModeStill {
 		return req, 0, errors.New("target size tuning requires still mode")
 	}
@@ -164,7 +177,11 @@ func TuneMaxDimForTargetStill(req Request, targetBytes int64) (Request, int64, e
 	low := minDim
 	high := maxDim
 
-	for i := 0; i < 6; i++ {
+	totalSteps := 6
+	for i := 0; i < totalSteps; i++ {
+		if progress != nil {
+			progress(i+1, totalSteps, "max-dim")
+		}
 		mid := (low + high) / 2
 		candidate := req
 		candidate.MaxDim = mid
