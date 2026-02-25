@@ -91,15 +91,17 @@ func RunInteractive(ctx context.Context, cfg Config) error {
 	for _, item := range selected {
 		mode := modeForInteractive(item.Kind, format)
 		result, err := convert.Convert(ctx, convert.Request{
-			InputPath: item.Path,
-			OutputDir: cfg.OutputDir,
-			Format:    format,
-			Quality:   cfg.Quality,
-			Mode:      mode,
-			InputKind: item.Kind,
-			FPS:       fps,
-			Duration:  duration,
-			MaxDim:    maxDim,
+			InputPath:        item.Path,
+			OutputDir:        cfg.OutputDir,
+			Format:           format,
+			Quality:          cfg.Quality,
+			Mode:             mode,
+			InputKind:        item.Kind,
+			InputDurationSec: item.DurationSec,
+			FPS:              fps,
+			Duration:         duration,
+			MaxDim:           maxDim,
+			ShowProgress:     true,
 		})
 		if err != nil {
 			return err
@@ -130,7 +132,7 @@ func scanCurrentDir() ([]tui.FileItem, error) {
 		if media.Kind == ffmpeg.MediaUnknown {
 			continue
 		}
-		items = append(items, tui.FileItem{Path: path, Kind: media.Kind})
+		items = append(items, tui.FileItem{Path: path, Kind: media.Kind, DurationSec: media.DurationSec})
 	}
 
 	return items, nil

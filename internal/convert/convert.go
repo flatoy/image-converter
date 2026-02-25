@@ -20,16 +20,18 @@ const (
 )
 
 type Request struct {
-	InputPath string
-	OutputDir string
-	Format    formats.Format
-	Quality   int
-	Mode      Mode
-	InputKind ffmpeg.MediaKind
-	FPS       int
-	Duration  int
-	MaxDim    int
-	StillTime int
+	InputPath        string
+	OutputDir        string
+	Format           formats.Format
+	Quality          int
+	Mode             Mode
+	InputKind        ffmpeg.MediaKind
+	InputDurationSec float64
+	FPS              int
+	Duration         int
+	MaxDim           int
+	StillTime        int
+	ShowProgress     bool
 }
 
 type Result struct {
@@ -65,10 +67,18 @@ func Convert(ctx context.Context, req Request) (Result, error) {
 	}
 
 	cmd := ffmpeg.NewCommand(args...)
-	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
-	if err := cmd.Run(); err != nil {
-		return Result{}, ffmpeg.WrapExecError("ffmpeg", err)
+
+	if req.ShowProgress {
+		total := resolveTotalSeconds(req)
+		if err := runWithProgress(cmd, req.InputPath, total); err != nil {
+			return Result{}, ffmpeg.WrapExecError("ffmpeg", err)
+		}
+	} else {
+		cmd.Stdout = os.Stdout
+		if err := cmd.Run(); err != nil {
+			return Result{}, ffmpeg.WrapExecError("ffmpeg", err)
+		}
 	}
 
 	return Result{OutputPath: outputPath}, nil
@@ -88,6 +98,7 @@ func EstimateAnimatedSize(ctx context.Context, req Request, sampleSeconds int) (
 
 	sampleReq := req
 	sampleReq.Duration = sampleSeconds
+	sampleReq.ShowProgress = false
 	args, err := buildArgs(sampleReq, tmp)
 	if err != nil {
 		return 0, err
@@ -171,6 +182,10 @@ func buildArgs(req Request, outputPath string) ([]string, error) {
 		}
 	default:
 		return nil, errors.New("unknown mode")
+	}
+
+	if req.ShowProgress {
+		args = append(args, "-progress", "pipe:1", "-nostats")
 	}
 
 	args = append(args, outputPath)

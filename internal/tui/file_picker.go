@@ -12,8 +12,9 @@ import (
 )
 
 type FileItem struct {
-	Path string
-	Kind ffmpeg.MediaKind
+	Path        string
+	Kind        ffmpeg.MediaKind
+	DurationSec float64
 }
 
 func PickFiles(items []FileItem) ([]FileItem, error) {

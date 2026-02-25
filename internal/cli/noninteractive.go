@@ -56,15 +56,17 @@ func RunNonInteractive(ctx context.Context, cfg Config) error {
 		}
 
 		result, err := convert.Convert(ctx, convert.Request{
-			InputPath: inputPath,
-			OutputDir: cfg.OutputDir,
-			Format:    format,
-			Quality:   cfg.Quality,
-			Mode:      mode,
-			InputKind: media.Kind,
-			FPS:       cfg.FPS,
-			Duration:  cfg.Duration,
-			MaxDim:    cfg.MaxDim,
+			InputPath:        inputPath,
+			OutputDir:        cfg.OutputDir,
+			Format:           format,
+			Quality:          cfg.Quality,
+			Mode:             mode,
+			InputKind:        media.Kind,
+			InputDurationSec: media.DurationSec,
+			FPS:              cfg.FPS,
+			Duration:         cfg.Duration,
+			MaxDim:           cfg.MaxDim,
+			ShowProgress:     true,
 		})
 		if err != nil {
 			return err
