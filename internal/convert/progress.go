@@ -43,6 +43,7 @@ func parseProgress(r io.Reader, label string, totalSec float64) {
 	scanner := bufio.NewScanner(r)
 	lastPrint := time.Now()
 	var lastOut float64
+	start := time.Now()
 
 	for scanner.Scan() {
 		line := scanner.Text()
@@ -72,34 +73,34 @@ func parseProgress(r io.Reader, label string, totalSec float64) {
 		}
 
 		if time.Since(lastPrint) > 150*time.Millisecond {
-			printProgress(label, lastOut, totalSec, false)
+			printProgress(label, lastOut, totalSec, false, start)
 			lastPrint = time.Now()
 		}
 	}
 
 	if lastOut > 0 {
-		printProgress(label, lastOut, totalSec, true)
+		printProgress(label, lastOut, totalSec, true, start)
 		fmt.Fprintln(os.Stderr)
 	}
 }
 
-func printProgress(label string, currentSec float64, totalSec float64, done bool) {
+func printProgress(label string, currentSec float64, totalSec float64, done bool, start time.Time) {
 	if totalSec > 0 {
 		percent := (currentSec / totalSec) * 100
 		if percent > 100 {
 			percent = 100
 		}
-		status := fmt.Sprintf("%s %.0f%%", label, percent)
+		status := fmt.Sprintf("%s %s %.0f%%", label, renderBar(percent, 24), percent)
 		if done {
-			status = fmt.Sprintf("%s 100%%", label)
+			status = fmt.Sprintf("%s %s 100%%", label, renderBar(100, 24))
 		}
 		fmt.Fprintf(os.Stderr, "\r%s", status)
 		return
 	}
 
-	status := fmt.Sprintf("%s %s", label, formatTime(currentSec))
+	status := fmt.Sprintf("%s %s %s", label, renderIndeterminate(start, 24), formatTime(currentSec))
 	if done {
-		status = fmt.Sprintf("%s done", label)
+		status = fmt.Sprintf("%s %s done", label, renderBar(100, 24))
 	}
 	fmt.Fprintf(os.Stderr, "\r%s", status)
 }
@@ -148,4 +149,48 @@ func resolveTotalSeconds(req Request) float64 {
 		total = req.InputDurationSec
 	}
 	return total
+}
+
+func renderBar(percent float64, width int) string {
+	if width <= 0 {
+		return "[]"
+	}
+	if percent < 0 {
+		percent = 0
+	}
+	if percent > 100 {
+		percent = 100
+	}
+	filled := int((percent / 100) * float64(width))
+	if filled > width {
+		filled = width
+	}
+	return fmt.Sprintf("[%s%s]", strings.Repeat("#", filled), strings.Repeat("-", width-filled))
+}
+
+func renderIndeterminate(start time.Time, width int) string {
+	if width <= 0 {
+		return "[]"
+	}
+	elapsed := time.Since(start)
+	period := 2 * time.Second
+	phase := float64(elapsed%period) / float64(period)
+	pos := int(phase * float64(width-1))
+	if pos < 0 {
+		pos = 0
+	}
+	if pos >= width {
+		pos = width - 1
+	}
+	var b strings.Builder
+	b.WriteString("[")
+	for i := 0; i < width; i++ {
+		if i == pos {
+			b.WriteString("#")
+		} else {
+			b.WriteString("-")
+		}
+	}
+	b.WriteString("]")
+	return b.String()
 }
