@@ -40,6 +40,6 @@ Flags:
 - `--still` force still output for video inputs
 - `--fps` frames per second for animated outputs
 - `--duration` duration in seconds for animated outputs
-- `--max-dim` max pixel dimension for animated outputs
+- `--max-dim` max pixel dimension (applies to animated and still outputs)
 - `--target-size` target output size (e.g. `1.5MB`)
 - `--interactive` run interactive mode explicitly
